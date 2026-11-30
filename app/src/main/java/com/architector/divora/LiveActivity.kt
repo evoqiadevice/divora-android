@@ -85,23 +85,25 @@ class LiveActivity : AppCompatActivity() {
 
     // ---------- Avatar video ----------
     private fun setupAvatar() {
-        val v = Prefs.getVideo(this)
-        if (v.isNotBlank()) {
-            try {
-                b.avatar.setVideoURI(Uri.parse(v))
-                b.avatar.setOnPreparedListener { mp ->
-                    mp.isLooping = true
-                    mp.setVolume(0f, 0f)
-                }
-                b.placeholder.visibility = View.GONE
-            } catch (e: Exception) {
-                b.placeholder.visibility = View.VISIBLE
+        // Own video from settings if chosen, otherwise the bundled Divora video.
+        val custom = Prefs.getVideo(this)
+        val uri = if (custom.isNotBlank()) Uri.parse(custom)
+                  else Uri.parse("android.resource://$packageName/${R.raw.divora_avatar}")
+        try {
+            b.avatar.setVideoURI(uri)
+            b.avatar.setOnPreparedListener { mp ->
+                mp.isLooping = true
+                mp.setVolume(0f, 0f)   // voice comes from TTS, not the video
+                mp.seekTo(1)           // show the first frame while idle
             }
+            b.placeholder.visibility = View.GONE
+        } catch (e: Exception) {
+            b.placeholder.visibility = View.VISIBLE
         }
     }
 
     private fun playAvatar() {
-        if (Prefs.getVideo(this).isNotBlank()) try { b.avatar.start() } catch (_: Exception) {}
+        try { b.avatar.start() } catch (_: Exception) {}
     }
 
     private fun pauseAvatar() {

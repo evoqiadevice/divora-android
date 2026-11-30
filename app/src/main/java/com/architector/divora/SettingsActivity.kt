@@ -40,7 +40,7 @@ class SettingsActivity : AppCompatActivity() {
         b.key.setText(Prefs.getKey(this))
         b.persona.setText(Prefs.getPersona(this))
         pickedVideo = Prefs.getVideo(this)
-        if (pickedVideo.isNotBlank()) b.videoInfo.text = "✓ видео выбрано"
+        b.videoInfo.text = if (pickedVideo.isNotBlank()) "✓ выбрано своё видео" else "✓ используется встроенное видео Диворы"
 
         b.btnPickVideo.setOnClickListener { pickVideo.launch(arrayOf("video/*")) }
 

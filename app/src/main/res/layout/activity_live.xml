@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="#FF000000">
 
-    <!-- Divora video avatar -->
+    <!-- Divora video avatar (bundled video, or the one chosen in settings) -->
     <VideoView
         android:id="@+id/avatar"
         android:layout_width="match_parent"
