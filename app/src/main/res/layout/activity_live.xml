@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF000000">
+
+    <!-- Divora video avatar -->
+    <VideoView
+        android:id="@+id/avatar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"/>
+
+    <!-- Placeholder orb when no video is set -->
+    <LinearLayout
+        android:id="@+id/placeholder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="32dp">
+        <View
+            android:id="@+id/orb"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:background="@drawable/bg_circle_accent"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Загрузи видео Диворы в настройках"
+            android:textColor="@color/muted"
+            android:textSize="14sp"
+            android:paddingTop="18dp"/>
+    </LinearLayout>
+
+    <!-- Self camera -->
+    <androidx.camera.view.PreviewView
+        android:id="@+id/selfcam"
+        android:layout_width="96dp"
+        android:layout_height="128dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="14dp"/>
+
+    <!-- Status -->
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="16dp"
+        android:text="готова"
+        android:textColor="@color/text"
+        android:textSize="13sp"
+        android:background="@drawable/bg_input"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="7dp"
+        android:paddingBottom="7dp"/>
+
+    <!-- Caption -->
+    <TextView
+        android:id="@+id/caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="104dp"
+        android:padding="18dp"
+        android:textColor="@color/text"
+        android:textSize="16sp"/>
+
+    <!-- Control bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingTop="14dp"
+        android:paddingBottom="28dp"
+        android:background="#FF000000">
+
+        <TextView
+            android:id="@+id/btnCam"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:gravity="center"
+            android:text="📷"
+            android:textSize="22sp"
+            android:background="@drawable/bg_circle_panel"
+            android:layout_marginEnd="22dp"
+            android:clickable="true"
+            android:focusable="true"/>
+
+        <TextView
+            android:id="@+id/btnMic"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:gravity="center"
+            android:text="🎙"
+            android:textSize="24sp"
+            android:background="@drawable/bg_circle_panel"
+            android:layout_marginEnd="22dp"
+            android:clickable="true"
+            android:focusable="true"/>
+
+        <TextView
+            android:id="@+id/btnEnd"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="@color/bg"
+            android:textSize="22sp"
+            android:background="@drawable/bg_circle_danger"
+            android:clickable="true"
+            android:focusable="true"/>
+    </LinearLayout>
+</FrameLayout>

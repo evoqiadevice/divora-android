@@ -1,0 +1,57 @@
+package com.architector.divora
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.widget.ArrayAdapter
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import com.architector.divora.databinding.ActivitySettingsBinding
+
+class SettingsActivity : AppCompatActivity() {
+
+    private lateinit var b: ActivitySettingsBinding
+    private val models = listOf("gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite")
+    private val langs = listOf("ru-RU" to "Русский", "uk-UA" to "Українська")
+    private var pickedVideo: String = ""
+
+    private val pickVideo = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: Exception) {}
+            pickedVideo = uri.toString()
+            b.videoInfo.text = "✓ видео выбрано"
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        b = ActivitySettingsBinding.inflate(layoutInflater)
+        setContentView(b.root)
+
+        b.model.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, models)
+        b.model.setSelection(models.indexOf(Prefs.getModel(this)).coerceAtLeast(0))
+
+        b.lang.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, langs.map { it.second })
+        b.lang.setSelection(langs.indexOfFirst { it.first == Prefs.getLang(this) }.coerceAtLeast(0))
+
+        b.key.setText(Prefs.getKey(this))
+        b.persona.setText(Prefs.getPersona(this))
+        pickedVideo = Prefs.getVideo(this)
+        if (pickedVideo.isNotBlank()) b.videoInfo.text = "✓ видео выбрано"
+
+        b.btnPickVideo.setOnClickListener { pickVideo.launch(arrayOf("video/*")) }
+
+        b.btnSave.setOnClickListener {
+            Prefs.setKey(this, b.key.text.toString().trim())
+            Prefs.setModel(this, models[b.model.selectedItemPosition])
+            Prefs.setLang(this, langs[b.lang.selectedItemPosition].first)
+            Prefs.setPersona(this, b.persona.text.toString().trim().ifBlank { getString(R.string.default_persona) })
+            Prefs.setVideo(this, pickedVideo)
+            setResult(Activity.RESULT_OK)
+            finish()
+        }
+    }
+}

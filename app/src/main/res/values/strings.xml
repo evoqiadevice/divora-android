@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Дивора</string>
+    <string name="hint_input">Напиши Диворе…</string>
+    <string name="settings">Настройки</string>
+    <string name="api_key">Ключ Gemini API</string>
+    <string name="persona">Характер Диворы</string>
+    <string name="save">Сохранить</string>
+    <string name="pick_video">Выбрать видео Диворы</string>
+    <string name="default_persona">Ты — Дивора, тёплый, живой и умный голосовой ассистент. Отвечаешь кратко и по-человечески, как в живом разговоре. В голосовом режиме говори коротко, без списков и разметки.</string>
+</resources>
