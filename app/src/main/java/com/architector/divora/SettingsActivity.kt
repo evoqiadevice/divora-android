@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.ArrayAdapter
+import android.widget.SeekBar
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.architector.divora.databinding.ActivitySettingsBinding
@@ -22,7 +23,7 @@ class SettingsActivity : AppCompatActivity() {
                 contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             } catch (_: Exception) {}
             pickedVideo = uri.toString()
-            b.videoInfo.text = "✓ видео выбрано"
+            b.videoInfo.text = "✓ выбрано своё видео"
         }
     }
 
@@ -42,6 +43,18 @@ class SettingsActivity : AppCompatActivity() {
         pickedVideo = Prefs.getVideo(this)
         b.videoInfo.text = if (pickedVideo.isNotBlank()) "✓ выбрано своё видео" else "✓ используется встроенное видео Диворы"
 
+        b.holoOn.isChecked = Prefs.getHoloOn(this)
+        b.holoAlpha.max = 60
+        b.holoAlpha.progress = Prefs.getHoloAlpha(this)
+        b.holoAlphaLabel.text = "Прозрачность: ${b.holoAlpha.progress}%"
+        b.holoAlpha.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                b.holoAlphaLabel.text = "Прозрачность: $progress%"
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
         b.btnPickVideo.setOnClickListener { pickVideo.launch(arrayOf("video/*")) }
 
         b.btnSave.setOnClickListener {
@@ -50,6 +63,8 @@ class SettingsActivity : AppCompatActivity() {
             Prefs.setLang(this, langs[b.lang.selectedItemPosition].first)
             Prefs.setPersona(this, b.persona.text.toString().trim().ifBlank { getString(R.string.default_persona) })
             Prefs.setVideo(this, pickedVideo)
+            Prefs.setHoloOn(this, b.holoOn.isChecked)
+            Prefs.setHoloAlpha(this, b.holoAlpha.progress)
             setResult(Activity.RESULT_OK)
             finish()
         }

@@ -25,6 +25,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.architector.divora.databinding.ActivityLiveBinding
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import java.util.Locale
 
 class LiveActivity : AppCompatActivity() {
@@ -33,12 +34,15 @@ class LiveActivity : AppCompatActivity() {
     private var tts: TextToSpeech? = null
     private var recognizer: SpeechRecognizer? = null
     private val history = mutableListOf<ChatMessage>()
+    private val pendingParts = mutableListOf<JSONObject>()
+    private val pendingNames = mutableListOf<String>()
 
     private var listening = false
     private var speaking = false
     private var micWanted = false
     private var camForAI = false
     private var ttsReady = false
+    private var uploading = false
 
     private var imageCapture: ImageCapture? = null
     private var lastFrameB64: String? = null
@@ -48,6 +52,10 @@ class LiveActivity : AppCompatActivity() {
     ) { res ->
         if (res[Manifest.permission.CAMERA] == true) startCamera()
         if (res[Manifest.permission.RECORD_AUDIO] != true) setStatus("нужен доступ к микрофону")
+    }
+
+    private val pickFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) attachFiles(uris)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,6 +68,7 @@ class LiveActivity : AppCompatActivity() {
 
         b.btnEnd.setOnClickListener { finish() }
         b.btnMic.setOnClickListener { toggleMic() }
+        b.btnAttach.setOnClickListener { pickFiles.launch(arrayOf("*/*")) }
         b.btnCam.setOnClickListener {
             camForAI = !camForAI
             b.btnCam.alpha = if (camForAI) 1f else 0.6f
@@ -137,6 +146,30 @@ class LiveActivity : AppCompatActivity() {
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "divora")
     }
 
+    // ---------- Files ----------
+    private fun attachFiles(uris: List<Uri>) {
+        val key = Prefs.getKey(this)
+        if (key.isBlank()) { toast("Сначала вставь ключ Gemini в ⚙"); return }
+        uploading = true
+        setStatus("загружаю файлы…")
+        lifecycleScope.launch {
+            for (u in uris) {
+                try {
+                    val part = FileUploader.prepare(this@LiveActivity, key, u)
+                    pendingParts.add(part)
+                    pendingNames.add(FileUploader.nameOf(contentResolver, u))
+                } catch (e: Exception) {
+                    toast("Файл не загружен: " + (e.message ?: "ошибка"))
+                }
+            }
+            uploading = false
+            if (pendingNames.isNotEmpty()) {
+                b.caption.text = "📎 " + pendingNames.joinToString(", ") + "\nскажи, что с ними сделать"
+            }
+            setStatus("нажми 🎙")
+        }
+    }
+
     // ---------- Microphone / recognition ----------
     private fun toggleMic() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { toast("Распознавание речи недоступно на устройстве"); return }
@@ -201,8 +234,14 @@ class LiveActivity : AppCompatActivity() {
     // ---------- Conversation ----------
     private fun handleUtterance(text: String) {
         setStatus("думает…")
+        val attached = pendingParts.toList()
+        val label = if (pendingNames.isNotEmpty())
+            "📎 " + pendingNames.joinToString(", ") + "\n" else ""
+        pendingParts.clear()
+        pendingNames.clear()
+
         b.caption.text = "Ты: $text"
-        history.add(ChatMessage("user", text))
+        history.add(ChatMessage("user", label + text, attached))
         val img = lastFrameB64.takeIf { camForAI }
         lifecycleScope.launch {
             try {

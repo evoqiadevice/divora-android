@@ -25,4 +25,11 @@ object Prefs {
 
     fun getVideo(c: Context) = sp(c).getString("video", "") ?: ""
     fun setVideo(c: Context, v: String) = sp(c).edit().putString("video", v).apply()
+
+    fun getHoloOn(c: Context) = sp(c).getBoolean("holo_on", true)
+    fun setHoloOn(c: Context, v: Boolean) = sp(c).edit().putBoolean("holo_on", v).apply()
+
+    /** Hologram opacity in percent (0..60). */
+    fun getHoloAlpha(c: Context) = sp(c).getInt("holo_alpha", 18)
+    fun setHoloAlpha(c: Context, v: Int) = sp(c).edit().putInt("holo_alpha", v).apply()
 }
