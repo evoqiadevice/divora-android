@@ -29,8 +29,8 @@
 
         <TextView
             android:id="@+id/btnLive"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:gravity="center"
             android:text="🎥"
             android:textSize="20sp"
@@ -41,8 +41,8 @@
 
         <TextView
             android:id="@+id/btnSettings"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:gravity="center"
             android:text="⚙"
             android:textSize="20sp"
