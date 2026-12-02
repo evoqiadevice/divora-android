@@ -48,13 +48,17 @@ class MainActivity : AppCompatActivity() {
         b.btnSettings.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         b.btnLive.setOnClickListener { startActivity(Intent(this, LiveActivity::class.java)) }
 
-        if (Prefs.getKey(this).isBlank()) {
-            addBubble("bot", "Привет! Я Дивора. Нажми ⚙ и вставь свой ключ Gemini, чтобы начать общаться. 📎 — прикрепить любой файл. Внизу 🎥 — живой режим с голосом и видео.")
+        if (Prefs.activeKey(this).isBlank()) {
+            addBubble("bot", "Привет! Я Дивора. Нажми ⚙ и вставь свой ключ выбранной модели, чтобы начать общаться. 📎 — прикрепить любой файл. Внизу 🎥 — живой режим с голосом и видео.")
         }
     }
 
+    private var conversationBackend: String? = null
     override fun onResume() {
         super.onResume()
+        val backend = Prefs.getModel(this) + ":" + Prefs.host(this)
+        if (conversationBackend != null && conversationBackend != backend) { recreate(); return }
+        conversationBackend = backend
         holo.applyPrefs()
     }
 
@@ -64,9 +68,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun attachFiles(uris: List<Uri>) {
-        val key = Prefs.getKey(this)
+        val key = Prefs.activeKey(this)
         if (key.isBlank()) {
-            toast("Сначала вставь ключ Gemini в ⚙")
+            toast("Сначала вставь ключ выбранной модели в ⚙")
             return
         }
         uploading = true
@@ -95,7 +99,7 @@ class MainActivity : AppCompatActivity() {
         val typed = b.input.text.toString().trim()
         if ((typed.isEmpty() && pendingParts.isEmpty()) || busy) return
         if (uploading) { toast("Подожди, файлы ещё загружаются"); return }
-        if (Prefs.getKey(this).isBlank()) {
+        if (Prefs.activeKey(this).isBlank()) {
             startActivity(Intent(this, SettingsActivity::class.java)); return
         }
 
@@ -114,8 +118,8 @@ class MainActivity : AppCompatActivity() {
         val bubble = addBubble("bot", "…")
         lifecycleScope.launch {
             try {
-                val reply = GeminiClient.generate(
-                    Prefs.getKey(this@MainActivity),
+                val reply = Cloud.generate(this@MainActivity,
+                    Prefs.activeKey(this@MainActivity),
                     Prefs.getModel(this@MainActivity),
                     Prefs.getPersona(this@MainActivity),
                     history

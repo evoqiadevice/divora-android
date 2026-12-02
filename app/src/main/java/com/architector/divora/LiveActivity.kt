@@ -70,6 +70,7 @@ class LiveActivity : AppCompatActivity() {
         b.btnMic.setOnClickListener { toggleMic() }
         b.btnAttach.setOnClickListener { pickFiles.launch(arrayOf("*/*")) }
         b.btnCam.setOnClickListener {
+            if (Prefs.cloud(this)) { toast("Эвокия принимает голос и текст; для анализа кадров выберите Gemini."); return@setOnClickListener }
             camForAI = !camForAI
             b.btnCam.alpha = if (camForAI) 1f else 0.6f
             toast(if (camForAI) "Дивора видит камеру" else "камера для ИИ выкл")
@@ -148,8 +149,8 @@ class LiveActivity : AppCompatActivity() {
 
     // ---------- Files ----------
     private fun attachFiles(uris: List<Uri>) {
-        val key = Prefs.getKey(this)
-        if (key.isBlank()) { toast("Сначала вставь ключ Gemini в ⚙"); return }
+        val key = Prefs.activeKey(this)
+        if (key.isBlank()) { toast("Сначала вставь ключ выбранной модели в ⚙"); return }
         uploading = true
         setStatus("загружаю файлы…")
         lifecycleScope.launch {
@@ -245,8 +246,8 @@ class LiveActivity : AppCompatActivity() {
         val img = lastFrameB64.takeIf { camForAI }
         lifecycleScope.launch {
             try {
-                val reply = GeminiClient.generate(
-                    Prefs.getKey(this@LiveActivity),
+                val reply = Cloud.generate(this@LiveActivity,
+                    Prefs.activeKey(this@LiveActivity),
                     Prefs.getModel(this@LiveActivity),
                     Prefs.getPersona(this@LiveActivity),
                     history, img

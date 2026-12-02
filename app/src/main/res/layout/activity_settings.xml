@@ -20,6 +20,10 @@
             android:textStyle="bold"
             android:layout_marginBottom="18dp"/>
 
+        <TextView style="@style/LabelStyle" android:text="Эвокия · адрес пода RunPod (только имя хоста)"/>
+        <EditText android:id="@+id/cloudHost" style="@style/InputStyle" android:inputType="textUri" android:singleLine="true"/>
+        <TextView style="@style/LabelStyle" android:text="Токен доступа RunPod"/>
+        <EditText android:id="@+id/cloudToken" style="@style/InputStyle" android:inputType="textPassword" android:singleLine="true"/>
         <TextView style="@style/LabelStyle" android:text="@string/api_key"/>
         <EditText
             android:id="@+id/key"

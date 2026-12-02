@@ -13,7 +13,7 @@ import com.architector.divora.databinding.ActivitySettingsBinding
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var b: ActivitySettingsBinding
-    private val models = listOf("gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite")
+    private val models = listOf(Prefs.DEFAULT_MODEL, "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite")
     private val langs = listOf("ru-RU" to "Русский", "uk-UA" to "Українська")
     private var pickedVideo: String = ""
 
@@ -38,6 +38,8 @@ class SettingsActivity : AppCompatActivity() {
         b.lang.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, langs.map { it.second })
         b.lang.setSelection(langs.indexOfFirst { it.first == Prefs.getLang(this) }.coerceAtLeast(0))
 
+        b.cloudHost.setText(Prefs.host(this))
+        b.cloudToken.setText(Prefs.token(this))
         b.key.setText(Prefs.getKey(this))
         b.persona.setText(Prefs.getPersona(this))
         pickedVideo = Prefs.getVideo(this)
@@ -58,6 +60,9 @@ class SettingsActivity : AppCompatActivity() {
         b.btnPickVideo.setOnClickListener { pickVideo.launch(arrayOf("video/*")) }
 
         b.btnSave.setOnClickListener {
+            val h = b.cloudHost.text.toString().trim().lowercase()
+            if ((models[b.model.selectedItemPosition] == Prefs.DEFAULT_MODEL || h.isNotEmpty()) && !Cloud.validHost(h)) { b.cloudHost.error = "Нужен адрес HTTPS-прокси RunPod без пути"; return@setOnClickListener }
+            Prefs.cloudSettings(this,h,b.cloudToken.text.toString().trim())
             Prefs.setKey(this, b.key.text.toString().trim())
             Prefs.setModel(this, models[b.model.selectedItemPosition])
             Prefs.setLang(this, langs[b.lang.selectedItemPosition].first)

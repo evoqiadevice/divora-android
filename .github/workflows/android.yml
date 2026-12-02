@@ -2,11 +2,11 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [codex/pixel9-cloud]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -46,12 +46,3 @@ jobs:
           path: Divora.apk
           if-no-files-found: error
 
-      - name: Publish release with APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" Divora.apk \
-            --title "Дивора ${TAG}" \
-            --notes "Debug APK. Установка: открой Divora.apk на телефоне и разреши установку из этого источника." \
-            --latest

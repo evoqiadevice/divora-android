@@ -129,6 +129,7 @@ object FileUploader {
             return@withContext JSONObject().put("text", "Файл «$name»:\n```\n$txt\n```")
         }
 
+        if (Prefs.cloud(ctx)) throw IllegalArgumentException("Эвокия принимает текстовые вложения. Для изображений выберите Gemini.")
         // Binary (image, video, audio, pdf...): copy to cache and upload via Files API.
         val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
         val tmp = File(ctx.cacheDir, "up_${System.currentTimeMillis()}_$safe")
