@@ -6,7 +6,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Collections.Generic;
 public static class EvoqiaWindows {
-    [DllImport("user32.dll")] static extern bool EnumWindows(Func<IntPtr, IntPtr, bool> callback, IntPtr unused);
+    delegate bool EnumWindowsCallback(IntPtr hwnd, IntPtr unused);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr unused);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder title, int count);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);
