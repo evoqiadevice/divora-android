@@ -1,0 +1,15 @@
+name: Build Evoqia for iPhone
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash build-ios.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Evoqia-iPhone-unsigned
+          path: build/Evoqia-unsigned.ipa

@@ -1,10 +1,7 @@
-# Evoqia
+# Evoqia для iPhone
 
-Отдельное приложение для Pixel. Для видео, мыши и клавиатуры оно открывает Moonlight. Подключение настраивается в Moonlight к Sunshine на Windows.
+Клиент удалённого рабочего стола на основе Moonlight iOS (GPLv3). Исходный проект и лицензия: https://github.com/moonlight-stream/moonlight-ios/tree/02dc9780496eeeac6d01c8bbdccb8b6fe71ef28a. Изменения названия и идентификатора воспроизводятся скриптом build-ios.sh.
 
-1. Установи Evoqia.apk из артефакта Actions и Moonlight из Google Play.
-2. На Windows открой Дивору, ChatGPT и Claude в отдельных окнах. Запусти `windows/Evoqia.ps1` в PowerShell 7.
-3. В Evoqia нажми «Подключиться к компьютеру». В Moonlight выбери сопряжённый ПК и Desktop.
-4. В панели Evoqia используй список открытых окон и кнопку «Перейти». Нажатия и ввод передаёт Moonlight.
+На Mac с Xcode запустите bash build-ios.sh. Для установки на личный iPhone откройте build/moonlight/Moonlight.xcodeproj, выберите схему Moonlight, свой iPhone и команду разработчика в Signing & Capabilities. Укажите свой уникальный Bundle Identifier и нажмите Run. Сборка GitHub Actions без подписи предназначена для последующего подписания.
 
-APK из Actions подписан отладочным ключом. Скрипт Windows работает в интерактивном сеансе пользователя и использует уже открытые окна.
+Для доступа через интернет подключите ПК и iPhone к одной сети Tailscale, добавьте адрес ПК в клиенте и подтвердите сопряжение в Sunshine. Выберите Desktop. Используйте открытую на ПК панель Evoqia для переключения между окнами.
